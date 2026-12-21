@@ -1,12 +1,369 @@
+/*
+ * BantayLigtas — Design System (Milestone 2A)
+ * Tailwind CSS 4, CSS-first configuration. No tailwind.config.js needed.
+ *
+ * Scope: design tokens, global typography, base element styles, and
+ * accessibility defaults. Layout, navigation, and reusable components
+ * are intentionally NOT defined here.
+ *
+ * Contrast notes (WCAG AA = 4.5:1 for normal text, 3:1 for large text/UI):
+ *  - Bright alert orange (#EA580C) is for fills, borders, and icons only.
+ *    White text on it is about 3.6:1, so it fails for normal-size text.
+ *  - Orange text on light backgrounds uses #C2410C or #9A3412.
+ *  - Solid orange buttons with white text use warning (#C2410C).
+ */
+
 @import 'tailwindcss';
 
+/* ------------------------------------------------------------------
+ * 1. Content sources (Laravel 12 defaults)
+ * ------------------------------------------------------------------ */
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
-@source "../**/*.blade.php";
-@source "../**/*.js";
-@source "../**/*.vue";
+@source '../**/*.blade.php';
+@source '../**/*.js';
+@source '../**/*.vue';
 
-@theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+/* ------------------------------------------------------------------
+ * 2. Design tokens
+ * `static` emits every token as a CSS variable, so plain CSS and
+ * future components can rely on them even if no utility uses them.
+ * ------------------------------------------------------------------ */
+@theme static {
+    /* --- Typography ------------------------------------------------ */
+    --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI',
+        Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif,
+        'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-mono: ui-monospace, 'Cascadia Mono', 'Segoe UI Mono', Consolas,
+        'Liberation Mono', Menlo, monospace;
+
+    /* --- Brand: midnight navy scale (900 = brand base) -------------- */
+    --color-navy-50: #f0f4f8;
+    --color-navy-100: #d9e2ec;
+    --color-navy-200: #bcccdc;
+    --color-navy-300: #9fb3c8;
+    --color-navy-400: #829ab1;
+    --color-navy-500: #627d98;
+    --color-navy-600: #486581;
+    --color-navy-700: #334e68;
+    --color-navy-800: #243b53;
+    --color-navy-900: #102a43;
+
+    /* --- Brand: operations teal (primary action color) -------------- */
+    --color-ops: #0f766e;
+    --color-ops-hover: #115e59;
+    --color-ops-subtle: #f0fdfa;
+    --color-ops-border: #99f6e4;
+
+    /* --- Brand: alert orange and critical red ----------------------- */
+    --color-alert: #ea580c;        /* fills, borders, icons; not normal text */
+    --color-alert-text: #c2410c;   /* orange text on light backgrounds */
+    --color-critical: #dc2626;
+
+    /* --- Surfaces and borders --------------------------------------- */
+    --color-canvas: #f8fafc;
+    --color-surface: #ffffff;
+    --color-surface-raised: #ffffff;   /* pair with --shadow-md or a border */
+    --color-surface-muted: #f1f5f9;
+    --color-line: #e2e8f0;
+    --color-line-strong: #829AB1;
+    /* --- Text -------------------------------------------------------- */
+    --color-ink: #102a43;              /* primary */
+    --color-ink-secondary: #334e68;
+    --color-ink-muted: #486581;        /* still 5.5:1+ on canvas/white */
+    --color-ink-inverse: #ffffff;      /* on navy, teal, and danger fills */
+
+    /* --- Status: solid = fill with white text; text = on subtle bg --- */
+    --color-success: #15803d;
+    --color-success-subtle: #f0fdf4;
+    --color-success-border: #bbf7d0;
+    --color-success-text: #166534;
+
+    --color-warning: #c2410c;
+    --color-warning-subtle: #fff7ed;
+    --color-warning-border: #fed7aa;
+    --color-warning-text: #9a3412;
+
+    --color-danger: #dc2626;
+    --color-danger-subtle: #fef2f2;
+    --color-danger-border: #fecaca;
+    --color-danger-text: #991b1b;
+
+    --color-info: #1d4ed8;
+    --color-info-subtle: #eff6ff;
+    --color-info-border: #bfdbfe;
+    --color-info-text: #1e40af;
+
+    /* --- Interaction ------------------------------------------------- */
+    --color-focus: #0f766e;            /* ring on light surfaces */
+    --color-focus-on-dark: #5eead4;    /* ring on navy surfaces */
+    --color-selection: #ccfbf1;
+
+    /* --- Shape: restrained radii ------------------------------------ */
+    --radius-xs: 0.125rem;
+    --radius-sm: 0.1875rem;
+    --radius-md: 0.25rem;
+    --radius-lg: 0.375rem;
+    --radius-xl: 0.5rem;
+    --radius-2xl: 0.625rem;
+
+    /* --- Elevation: subtle, navy-tinted shadows --------------------- */
+    --shadow-xs: 0 1px 1px rgb(16 42 67 / 0.05);
+    --shadow-sm: 0 1px 2px rgb(16 42 67 / 0.08);
+    --shadow-md: 0 2px 4px -1px rgb(16 42 67 / 0.1), 0 1px 2px rgb(16 42 67 / 0.06);
+    --shadow-lg: 0 6px 12px -4px rgb(16 42 67 / 0.14), 0 2px 4px rgb(16 42 67 / 0.06);
+}
+
+/* ------------------------------------------------------------------
+ * 3. Global base styles
+ * Everything is in @layer base, so any Tailwind utility or future
+ * component style overrides it without specificity fights.
+ * ------------------------------------------------------------------ */
+@layer base {
+    /* Tailwind 4 defaults borders to currentColor; restore a neutral default. */
+    *,
+    ::after,
+    ::before,
+    ::backdrop,
+    ::file-selector-button {
+        border-color: var(--color-line);
+    }
+
+    :root {
+        color-scheme: light;
+    }
+
+    /* --- Body ------------------------------------------------------- */
+    body {
+        font-family: var(--font-sans);
+        background-color: var(--color-canvas);
+        color: var(--color-ink);
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* --- Headings: compact scale suited to data-dense screens ------- */
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
+        color: var(--color-ink);
+        font-weight: 600;
+        text-wrap: balance;
+    }
+
+    h1 {
+        font-size: 1.5rem;
+        line-height: 2rem;
+        letter-spacing: -0.01em;
+    }
+
+    h2 {
+        font-size: 1.25rem;
+        line-height: 1.75rem;
+        letter-spacing: -0.01em;
+    }
+
+    h3 {
+        font-size: 1.125rem;
+        line-height: 1.75rem;
+    }
+
+    h4 {
+        font-size: 1rem;
+        line-height: 1.5rem;
+    }
+
+    h5,
+    h6 {
+        font-size: 0.875rem;
+        line-height: 1.25rem;
+    }
+
+    /*
+     * --- Links -------------------------------------------------------
+     * Only unclassed anchors (prose links) are styled. Navigation items,
+     * buttons-as-links, and components carry classes and are untouched.
+     */
+    a:where(:not([class])) {
+        color: var(--color-ops);
+        text-decoration-line: underline;
+        text-decoration-thickness: 1px;
+        text-underline-offset: 0.2em;
+    }
+
+    a:where(:not([class])):hover {
+        color: var(--color-ops-hover);
+        text-decoration-thickness: 2px;
+    }
+
+    /* --- Text-like form controls ------------------------------------ */
+    :where(
+        input:not(
+            [type='checkbox'],
+            [type='radio'],
+            [type='range'],
+            [type='file'],
+            [type='color'],
+            [type='hidden'],
+            [type='button'],
+            [type='submit'],
+            [type='reset'],
+            [type='image']
+        ),
+        select,
+        textarea
+    ) {
+        min-height: 2.5rem;
+        padding-block: 0.5rem;
+        padding-inline: 0.75rem;
+        border-width: 1px;
+        border-style: solid;
+        border-color: var(--color-line-strong);
+        border-radius: var(--radius-md);
+        background-color: var(--color-surface);
+        color: var(--color-ink);
+        font-size: 1rem; /* 16px avoids iOS zoom-on-focus */
+        line-height: 1.5rem;
+        box-shadow: var(--shadow-xs);
+    }
+
+    :where(textarea) {
+        min-height: 5rem;
+    }
+
+    :where(
+    input:not(
+        [type='checkbox'],
+        [type='radio'],
+        [type='range'],
+        [type='file'],
+        [type='color'],
+        [type='hidden'],
+        [type='button'],
+        [type='submit'],
+        [type='reset'],
+        [type='image']
+    ),
+    select,
+    textarea
+):hover:not(:disabled) {
+    border-color: var(--color-ink-muted);
+}
+
+:where(
+    input:not(
+        [type='checkbox'],
+        [type='radio'],
+        [type='range'],
+        [type='file'],
+        [type='color'],
+        [type='hidden'],
+        [type='button'],
+        [type='submit'],
+        [type='reset'],
+        [type='image']
+    ),
+    select,
+    textarea
+):focus-visible {
+    border-color: var(--color-focus);
+}
+
+    :where(input, select, textarea)[aria-invalid='true'] {
+        border-color: var(--color-danger);
+    }
+
+    :where(
+        input:not(
+            [type='checkbox'],
+            [type='radio'],
+            [type='range'],
+            [type='file'],
+            [type='color'],
+            [type='hidden'],
+            [type='button'],
+            [type='submit'],
+            [type='reset'],
+            [type='image']
+        ),
+        select,
+        textarea
+    ):disabled {
+        background-color: var(--color-surface-muted);
+        color: var(--color-ink-muted);
+    }
+
+    ::placeholder {
+        color: var(--color-ink-muted);
+        opacity: 1;
+    }
+
+    input:is([type='checkbox'], [type='radio'], [type='range']),
+    progress {
+        accent-color: var(--color-ops);
+    }
+
+    /*
+     * --- Buttons -----------------------------------------------------
+     * Behavior only. Visual styling belongs in the future button
+     * component, so nothing here conflicts with it.
+     */
+    :where(button, [role='button'], input:is([type='button'], [type='submit'], [type='reset'])) {
+        touch-action: manipulation;
+    }
+
+    :where(button, [role='button'], input:is([type='button'], [type='submit'], [type='reset'])):not(
+            :disabled,
+            [aria-disabled='true']
+        ) {
+        cursor: pointer;
+    }
+
+    :where(:disabled, [aria-disabled='true']) {
+        cursor: not-allowed;
+    }
+
+    /* --- Text selection --------------------------------------------- */
+    ::selection {
+        background-color: var(--color-selection);
+        color: var(--color-ink);
+    }
+
+    /*
+     * --- Keyboard focus ----------------------------------------------
+     * Visible ring for keyboard users on every focusable element.
+     * Mark dark regions (e.g. the future sidebar) with
+     * data-surface="dark" to switch to the lighter ring color.
+     */
+    :focus-visible {
+        outline: 2px solid var(--color-focus);
+        outline-offset: 2px;
+    }
+
+    [data-surface='dark'] :focus-visible,
+    [data-surface='dark']:focus-visible {
+        outline-color: var(--color-focus-on-dark);
+    }
+
+    @media (forced-colors: active) {
+        :focus-visible {
+            outline-color: Highlight;
+        }
+    }
+
+    /* --- Reduced motion --------------------------------------------- */
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        ::before,
+        ::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+            scroll-behavior: auto !important;
+        }
+    }
 }
