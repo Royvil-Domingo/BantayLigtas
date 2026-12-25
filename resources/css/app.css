@@ -22,7 +22,6 @@
 @source '../../storage/framework/views/*.php';
 @source '../**/*.blade.php';
 @source '../**/*.js';
-@source '../**/*.vue';
 
 /* ------------------------------------------------------------------
  * 2. Design tokens
@@ -66,7 +65,8 @@
     --color-surface-raised: #ffffff;   /* pair with --shadow-md or a border */
     --color-surface-muted: #f1f5f9;
     --color-line: #e2e8f0;
-    --color-line-strong: #829AB1;
+    --color-line-strong: #cbd5e1;      /* form control borders (3:1+ vs white) */
+
     /* --- Text -------------------------------------------------------- */
     --color-ink: #102a43;              /* primary */
     --color-ink-secondary: #334e68;
@@ -135,7 +135,6 @@
 
     /* --- Body ------------------------------------------------------- */
     body {
-        font-family: var(--font-sans);
         background-color: var(--color-canvas);
         color: var(--color-ink);
         line-height: 1.5;
@@ -235,43 +234,13 @@
         min-height: 5rem;
     }
 
-    :where(
-    input:not(
-        [type='checkbox'],
-        [type='radio'],
-        [type='range'],
-        [type='file'],
-        [type='color'],
-        [type='hidden'],
-        [type='button'],
-        [type='submit'],
-        [type='reset'],
-        [type='image']
-    ),
-    select,
-    textarea
-):hover:not(:disabled) {
-    border-color: var(--color-ink-muted);
-}
+    :where(input, select, textarea):hover:not(:disabled) {
+        border-color: var(--color-ink-muted);
+    }
 
-:where(
-    input:not(
-        [type='checkbox'],
-        [type='radio'],
-        [type='range'],
-        [type='file'],
-        [type='color'],
-        [type='hidden'],
-        [type='button'],
-        [type='submit'],
-        [type='reset'],
-        [type='image']
-    ),
-    select,
-    textarea
-):focus-visible {
-    border-color: var(--color-focus);
-}
+    :where(input, select, textarea):focus-visible {
+        border-color: var(--color-focus);
+    }
 
     :where(input, select, textarea)[aria-invalid='true'] {
         border-color: var(--color-danger);
