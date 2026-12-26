@@ -2,23 +2,19 @@
     $flashStyles = [
         'success' => [
             'label' => 'Success',
-            'role' => 'status',
-            'class' => 'border-success-border border-l-success bg-success-subtle text-success-text',
+            'variant' => 'success',
         ],
         'error' => [
             'label' => 'Error',
-            'role' => 'alert',
-            'class' => 'border-danger-border border-l-danger bg-danger-subtle text-danger-text',
+            'variant' => 'danger',
         ],
         'warning' => [
             'label' => 'Warning',
-            'role' => 'status',
-            'class' => 'border-warning-border border-l-warning bg-warning-subtle text-warning-text',
+            'variant' => 'warning',
         ],
         'info' => [
             'label' => 'Information',
-            'role' => 'status',
-            'class' => 'border-info-border border-l-info bg-info-subtle text-info-text',
+            'variant' => 'info',
         ],
     ];
 @endphp
@@ -26,9 +22,6 @@
 @foreach ($flashStyles as $key => $style)
     @php($message = session($key))
     @if (is_string($message) && $message !== '')
-        <div role="{{ $style['role'] }}"
-             class="mb-4 rounded-md border border-l-4 px-4 py-3 text-sm {{ $style['class'] }}">
-            <p><span class="font-semibold">{{ $style['label'] }}:</span> {{ $message }}</p>
-        </div>
+        <x-ui.alert :variant="$style['variant']" :title="$style['label']" class="mb-4">{{ $message }}</x-ui.alert>
     @endif
 @endforeach
